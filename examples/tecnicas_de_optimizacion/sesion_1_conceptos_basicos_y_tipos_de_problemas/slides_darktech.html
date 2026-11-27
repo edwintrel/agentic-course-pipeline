@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Técnicas de Optimización - Sesión 1: Conceptos Básicos y Tipos de Problemas</title>
+  
+  <!-- Tipografías Google Fonts con fallback offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX para renderizado matemático -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" 
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    :root {
+      --bg-dark: #03050a;
+      --card-bg: rgba(10, 18, 36, 0.75);
+      --neon-cyan: #00F0FF;
+      --neon-purple: #ab26ff;
+      --neon-pink: #ff007f;
+      --neon-green: #10b981;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 50%, #0a0f1d 0%, #03050a 100%);
+      color: var(--text-main);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* 16:9 Aspect Ratio Lock */
+    .deck-viewport {
+      width: 100vw;
+      height: 56.25vw;
+      max-height: 100vh;
+      max-width: 177.78vh;
+      position: relative;
+      background: rgba(3, 5, 10, 0.95);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .slides-slider {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      padding: 2.2rem 3.5rem 3.5rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Orbitron', monospace, sans-serif;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: 1.05rem; }
+
+    p, li {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 0.35rem 0;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-purple {
+      border-color: rgba(171, 38, 255, 0.4);
+      background: rgba(22, 12, 38, 0.6);
+    }
+
+    .card-highlight {
+      border-left: 4px solid var(--neon-purple);
+      background: rgba(15, 20, 38, 0.8);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-right: 0.5rem;
+    }
+
+    .badge-cyan { background: rgba(0, 240, 255, 0.15); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
+    .badge-purple { background: rgba(171, 38, 255, 0.15); color: var(--neon-purple); border: 1px solid var(--neon-purple); }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--neon-green); border: 1px solid var(--neon-green); }
+
+    .math-block {
+      background: rgba(3, 8, 20, 0.85);
+      border-left: 3px solid var(--neon-cyan);
+      padding: 0.5rem 0.9rem;
+      margin: 0.4rem 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.95rem;
+    }
+
+    /* Acordeones interactivos */
+    details {
+      background: rgba(10, 18, 36, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      padding: 0.6rem 0.9rem;
+    }
+
+    summary {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--neon-cyan);
+      user-select: none;
+    }
+
+    summary:hover { color: #fff; text-shadow: 0 0 8px var(--neon-cyan); }
+
+    details[open] {
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 12px rgba(171, 38, 255, 0.3);
+    }
+
+    details p, details ul { margin-top: 0.5rem; color: var(--text-main); font-size: 0.85rem; }
+
+    /* Barra de controles */
+    .controls-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+      z-index: 100;
+      background: linear-gradient(to top, rgba(3,5,10,0.9), transparent);
+    }
+
+    .slide-counter {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.82rem;
+      color: var(--neon-cyan);
+      letter-spacing: 1px;
+    }
+
+    .nav-btn {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 0.3rem 0.9rem;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 10px var(--neon-cyan); }
+
+    /* Controles de Simulador */
+    .sim-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(5, 10, 22, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 8px;
+      padding: 0.5rem;
+      margin-top: 0.3rem;
+    }
+
+    .sim-controls-row {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.4rem;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .sim-btn {
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 0.25rem 0.7rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .sim-btn:hover { background: var(--neon-cyan); color: #000; }
+
+    .sim-btn-purple {
+      background: rgba(171, 38, 255, 0.15);
+      border: 1px solid var(--neon-purple);
+      color: var(--neon-purple);
+    }
+    .sim-btn-purple:hover { background: var(--neon-purple); color: #fff; box-shadow: 0 0 10px var(--neon-purple); }
+
+    input[type=range] {
+      accent-color: var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    pre code {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      display: block;
+      background: rgba(2, 6, 18, 0.9);
+      padding: 0.7rem;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      overflow-x: auto;
+    }
+
+    /* Exportación a PDF */
+    @media print {
+      body { background: #fff !important; color: #000 !important; overflow: visible !important; }
+      .deck-viewport { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; border: none !important; box-shadow: none !important; }
+      .slides-slider { transform: none !important; display: block !important; }
+      .slide { page-break-after: always !important; height: 100vh !important; padding: 2rem !important; }
+      .controls-bar { display: none !important; }
+      details { border: 1px solid #ccc !important; }
+      details[open] { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deck-viewport" id="viewport">
+    <div class="slides-slider" id="slider">
+
+      <!-- SLIDE 1: PORTADA -->
+      <div class="slide" style="justify-content: center; align-items: center; text-align: center;">
+        <span class="badge badge-cyan" style="font-size: 0.9rem; padding: 0.4rem 1rem; margin-bottom: 0.8rem;">SESIÓN 01 // UNIDAD 1: FUNDAMENTOS</span>
+        <h1 style="font-size: 2.3rem; letter-spacing: 2px; text-shadow: 0 0 20px rgba(0,240,255,0.4);">TÉCNICAS DE OPTIMIZACIÓN</h1>
+        <h2 style="color: var(--neon-purple); font-size: 1.3rem; margin-top: 0.4rem; font-family: 'Space Grotesk'; font-weight: 600;">
+          Conceptos Básicos, Topología de Extremos y Taxonomía de Problemas
+        </h2>
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+          <div class="card" style="padding: 0.5rem 1rem;">
+            <p style="font-size: 0.75rem; color: var(--text-muted);">ENFOQUE PEDAGÓGICO</p>
+            <p style="font-size: 0.9rem; font-weight: 600; color: var(--neon-cyan);">Modelado Intuitivo y Rigor Analítico</p>
+          </div>
+          <div class="card" style="padding: 0.5rem 1rem;">
+            <p style="font-size: 0.75rem; color: var(--text-muted);">REFERENCIA CANÓNICA</p>
+            <p style="font-size: 0.9rem; font-weight: 600; color: #fff;">Boyd & Vandenberghe (2004)</p>
+          </div>
+          <div class="card" style="padding: 0.5rem 1rem;">
+            <p style="font-size: 0.75rem; color: var(--text-muted);">MODELO MENTAL</p>
+            <p style="font-size: 0.9rem; font-weight: 600; color: var(--neon-pink);">Taza de Café vs Niebla en Cráteres</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2: OBJETIVOS BLOOM Y METODOLOGÍA -->
+      <div class="slide">
+        <h2>01 // Objetivos de Aprendizaje (Taxonomía de Bloom)</h2>
+        <p style="color: var(--text-muted); margin-bottom: 0.6rem;">Dominio de competencias mediante intuición física y rigor analítico:</p>
+        <div class="grid-3">
+          <div class="card card-highlight">
+            <span class="badge badge-cyan">CONCEPTUAL</span>
+            <h3 style="margin-top: 0.4rem;">Formalización Canónica</h3>
+            <p style="font-size: 0.85rem;">Explicar intuitivamente y formalizar en KaTeX un problema $\min_{x \in \Omega} f(x)$, categorizando sus variables y restricciones sin jerga abstracta innecesaria.</p>
+          </div>
+          <div class="card card-purple">
+            <span class="badge badge-purple">PROCEDIMENTAL</span>
+            <h3 style="margin-top: 0.4rem;">Simulación Numérica</h3>
+            <p style="font-size: 0.85rem;">Mapear en Python 3.10+ paisajes convexos y no convexos (Rastrigin 2D), visualizando cómo un algoritmo a ciegas queda atrapado en pozos locales secundarios.</p>
+          </div>
+          <div class="card card-highlight" style="border-left-color: var(--neon-green);">
+            <span class="badge badge-green">CRÍTICO</span>
+            <h3 style="margin-top: 0.4rem;">Frontera de Convexidad</h3>
+            <p style="font-size: 0.85rem;">Demostrar por qué la convexidad garantiza certidumbre global y argumentar el colapso de la búsqueda en grilla ante la maldición de la dimensionalidad.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 0.6rem; border-color: rgba(0, 240, 255, 0.4);">
+          <p style="font-size: 0.82rem;"><strong style="color: var(--neon-cyan);">Ruta de Aprendizaje:</strong> 1. El Dilema Real $\to$ 2. Modelos Mentales Físicos $\to$ 3. Rigor KaTeX $\to$ 4. Puntos Críticos y Síntesis.</p>
+        </div>
+      </div>
+
+      <!-- SLIDE 3: EL DILEMA REAL DEL INGENIERO -->
+      <div class="slide">
+        <h2>02 // El Dilema Real: Variables, Vallas y Objetivos</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="color: var(--neon-cyan);">El Satélite de Telecomunicaciones</h3>
+            <p>Imagina que debes diseñar la batería de un satélite que orbitará la Tierra 15 años. Tienes tres elementos:</p>
+            <ul style="padding-left: 1.2rem; font-size: 0.85rem; margin-top: 0.4rem; line-height: 1.5;">
+              <li><strong>Tus Palancas de Decisión:</strong> Grosor del aislante, número de celdas de litio, voltaje de operación. Puedes girar estas perillas libremente.</li>
+              <li><strong>Tus Fronteras Inflexibles (Vallas):</strong> El cohete no despega si la batería pesa más de 45 kg. La temperatura interna no puede superar 60 °C para no fundir los chips.</li>
+              <li><strong>Tu Deseo Supremo:</strong> Que la batería dure la mayor cantidad de años funcionando con máxima potencia de transmisión.</li>
+            </ul>
+          </div>
+          <div class="card card-purple">
+            <h3 style="color: var(--neon-purple);">¿Por qué no probar a ciegas?</h3>
+            <p>Hay trillones de combinaciones posibles de decimales para el grosor, celdas y voltajes.</p>
+            <div class="math-block" style="border-left-color: var(--neon-pink); margin-top: 0.6rem;">
+              $$\text{Construir satélites para probar cuesta millones de USD y años de tiempo.}$$
+            </div>
+            <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-main);">
+              <strong>La Optimización Matemática</strong> es la ciencia que encuentra la mejor combinación exacta sobre el papel antes de tocar un solo tornillo real.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 4: MODELOS MENTALES TOPOLÓGICOS -->
+      <div class="slide">
+        <h2>03 // Modelos Mentales Topológicos: Tazas, Cordilleras e Islas</h2>
+        <div class="grid-3">
+          <div class="card" style="border-top: 3px solid var(--neon-cyan);">
+            <span class="badge badge-cyan">MODELO 1</span>
+            <h3 style="color: var(--neon-cyan); margin-top: 0.4rem;">La Taza de Café</h3>
+            <p style="font-size: 0.85rem;"><strong>El Mundo Convexo:</strong></p>
+            <p style="font-size: 0.82rem; margin-top: 0.3rem;">Una taza con forma de tazón perfecto. Si sueltas una canica desde cualquier borde con los ojos cerrados, la gravedad la hará rodar siempre hasta el fondo exacto.</p>
+            <p style="font-size: 0.78rem; color: var(--neon-cyan); margin-top: 0.4rem;">✓ Fondo único garantizado.</p>
+          </div>
+          <div class="card card-purple" style="border-top: 3px solid var(--neon-pink);">
+            <span class="badge badge-pink" style="border: 1px solid var(--neon-pink); color: var(--neon-pink);">MODELO 2</span>
+            <h3 style="color: var(--neon-pink); margin-top: 0.4rem;">Cordillera en la Niebla</h3>
+            <p style="font-size: 0.85rem;"><strong>El Mundo No Convexo:</strong></p>
+            <p style="font-size: 0.82rem; margin-top: 0.3rem;">Caminas de noche en una montaña con niebla espesa buscando el nivel del mar. Bajas donde el suelo cae y llegas al fondo de un pozo. Crees que ganaste, pero estás en un <em>cráter volcánico a 2,500 m</em>.</p>
+            <p style="font-size: 0.78rem; color: var(--neon-pink); margin-top: 0.4rem;">⚠ Trampa de mínimo local.</p>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--neon-purple);">
+            <span class="badge badge-purple">MODELO 3</span>
+            <h3 style="color: var(--neon-purple); margin-top: 0.4rem;">Las Islas Flotantes</h3>
+            <p style="font-size: 0.85rem;"><strong>El Mundo Discreto:</strong></p>
+            <p style="font-size: 0.82rem; margin-top: 0.3rem;">El terreno no es continuo. Son piedras flotantes numeradas en el aire. No existe "deslizarse despacio": o estás en la piedra 3 o estás en la 4. Tienes que saltar a ciegas.</p>
+            <p style="font-size: 0.78rem; color: var(--neon-purple); margin-top: 0.4rem;">⚠ Complejidad Combinatoria.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 5: FORMALIZACIÓN MATEMÁTICA CANÓNICA -->
+      <div class="slide">
+        <h2>04 // Formalización Matemática Canónica</h2>
+        <div class="grid-2">
+          <div>
+            <p>La forma canónica estándar en que la ciencia traduce la analogía de la montaña:</p>
+            <div class="math-block">
+              $$\begin{aligned}
+              \min_{x \in \mathbb{R}^n} \quad & f(x) \\
+              \text{sujeto a} \quad & g_i(x) \le 0, \quad i = 1, \dots, m \\
+              & h_j(x) = 0, \quad j = 1, \dots, p
+              \end{aligned}$$
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.4rem;">
+              <em>Regla de Inversión:</em> Maximizar ganancia $R(x)$ equivale canónicamente a minimizar la pérdida: $\max R(x) \iff \min -R(x)$.
+            </p>
+          </div>
+          <div class="card card-highlight">
+            <h3 style="color: var(--neon-cyan);">Diccionario Símbolo $\iff$ Intuición</h3>
+            <ul style="padding-left: 1.2rem; font-size: 0.82rem; line-height: 1.5; margin-top: 0.3rem;">
+              <li><strong>$x \in \mathbb{R}^n$ (Variables de Decisión):</strong> Las coordenadas de tus pies en el mapa (peso, grosor, voltajes).</li>
+              <li><strong>$f(x)$ (Función Objetivo):</strong> Tu altímetro. Mide qué tan alto o qué tanto costo tienes. Queremos el punto más bajo.</li>
+              <li><strong>$g_i(x) \le 0$ (Desigualdades):</strong> Vallas perimetrales. "No excedas 45 kg": $\text{peso} - 45 \le 0$.</li>
+              <li><strong>$h_j(x) = 0$ (Igualdades):</strong> Senderos estrechos obligatorios (conservación física de materia/energía).</li>
+              <li><strong>$\Omega$ (Espacio Factible):</strong> El suelo seguro donde se puede pisar sin caerse al abismo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 6: WEIERSTRASS Y CONDICIONES DEL TERRENO -->
+      <div class="slide">
+        <h2>05 // Condiciones del Terreno y Teorema de Weierstrass</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge badge-cyan">SITUACIÓN 1</span>
+            <h3 style="color: var(--neon-cyan); margin-top: 0.4rem;">Terreno Factible</h3>
+            <p style="font-size: 0.85rem;">$\Omega \neq \emptyset$. Hay suelo firme dentro de las vallas donde podemos pararnos.</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">El valor óptimo es $p^* = \inf_{x \in \Omega} f(x)$.</p>
+          </div>
+          <div class="card card-purple">
+            <span class="badge badge-pink" style="border:1px solid var(--neon-pink); color:var(--neon-pink);">SITUACIÓN 2</span>
+            <h3 style="color: var(--neon-pink); margin-top: 0.4rem;">Terreno Infactible</h3>
+            <p style="font-size: 0.85rem;">$\Omega = \emptyset$. Las vallas son contradictorias ($x \ge 5$ y $x \le 2$). No hay ningún lugar legal donde pisar.</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Por convención, $p^* = +\infty$.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-purple">SITUACIÓN 3</span>
+            <h3 style="color: var(--neon-purple); margin-top: 0.4rem;">Pozo Sin Fondo</h3>
+            <p style="font-size: 0.85rem;">No Acotado. El terreno cae infinitamente hacia abajo sin llegar a un piso ($f(x) \to -\infty$).</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Indica un modelo físico incompleto.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 0.8rem; border-left: 4px solid var(--neon-green);">
+          <h3 style="color: var(--neon-green); font-size: 0.95rem;">Teorema de Weierstrass (La Garantía de Piso)</h3>
+          <p style="font-size: 0.85rem;">
+            Si el terreno tiene cerca exterior (es <strong>acotado</strong>), incluye sus bordes (es <strong>cerrado</strong>) y la superficie no tiene fracturas mágicas infinitas (la función $f$ es <strong>continua</strong>), entonces <strong>forzosamente existe un punto más bajo en el mapa</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- SLIDE 7: LA TRAMPA DE LA SILLA DE MONTAR -->
+      <div class="slide">
+        <h2>06 // Análisis de Curvatura: Puntos Críticos y Puntos de Silla</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="color: var(--neon-cyan);">¿Basta con que el suelo esté plano?</h3>
+            <p style="font-size: 0.85rem;">
+              En cálculo escolar nos enseñaron que si la derivada es cero ($\nabla f(x) = \mathbf{0}$), encontramos un extremo.
+            </p>
+            <p style="font-size: 0.85rem; margin-top: 0.4rem;">
+              <strong>La Ilusión del Plano:</strong> Imagina la <strong>silla de montar de un caballo</strong> ($z = x_1^2 - x_2^2$).
+            </p>
+            <ul style="padding-left: 1.2rem; font-size: 0.82rem; margin-top: 0.4rem; line-height: 1.45;">
+              <li>En el centro $(0, 0)$, el suelo está perfectamente horizontal ($\nabla f = \mathbf{0}$).</li>
+              <li>Hacia la cabeza del caballo, el suelo <strong>sube</strong> ($+x_1^2$).</li>
+              <li>Hacia los estribos, el suelo <strong>cae al vacío</strong> ($-x_2^2$).</li>
+            </ul>
+          </div>
+          <div class="card card-purple">
+            <h3 style="color: var(--neon-purple);">El Test del Hessiano ($\nabla^2 f$)</h3>
+            <p style="font-size: 0.85rem;">
+              Para saber si estás en un valle, una cumbre o una trampa de silla de montar, examinamos la curvatura (matriz Hessiana):
+            </p>
+            <div class="math-block">
+              $$\nabla^2 f(0,0) = \begin{pmatrix} 2 & 0 \\ 0 & -2 \end{pmatrix} \implies \lambda_1 = +2, \; \lambda_2 = -2$$
+            </div>
+            <ul style="padding-left: 1.2rem; font-size: 0.82rem; margin-top: 0.3rem;">
+              <li>$\forall \lambda_i > 0$ (Positivos): <strong>Fondo de Taza (Mínimo Local)</strong>.</li>
+              <li>$\forall \lambda_i < 0$ (Negativos): <strong>Cima de Colina (Máximo Local)</strong>.</li>
+              <li>Signos mixtos: <strong>Punto de Silla (Saddle Point)</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 8: LA GRAN DIVISIÓN: CONVEXIDAD -->
+      <div class="slide">
+        <h2>07 // La Gran División: Convexidad</h2>
+        <p style="color: var(--text-muted); margin-bottom: 0.6rem;">
+          <em>"En optimización, la frontera no divide lo lineal de lo no lineal, sino lo convexo de lo no convexo."</em> — R. T. Rockafellar
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="color: var(--neon-cyan);">El Test de la Tirolesa Tensa</h3>
+            <p style="font-size: 0.85rem;">
+              Una función es convexa si para cualesquiera dos puntos en el mapa, una cuerda tensa estirada entre ellos flota siempre por encima del suelo:
+            </p>
+            <div class="math-block">
+              $$f(\theta x + (1-\theta)y) \le \theta f(x) + (1-\theta)f(y)$$
+            </div>
+            <p style="font-size: 0.82rem; color: var(--neon-green); margin-top: 0.4rem;">
+              Condición analítica: Curvatura positiva en todas direcciones ($\nabla^2 f(x) \succeq 0$).
+            </p>
+          </div>
+          <div class="card" style="border-color: var(--neon-pink);">
+            <h3 style="color: var(--neon-pink);">El Teorema Dorado de la Optimización</h3>
+            <div class="math-block" style="border-left-color: var(--neon-pink);">
+              $$\text{En una taza convexa: Todo Mínimo Local} \iff \text{Mínimo Global}$$
+            </div>
+            <ul style="padding-left: 1.2rem; font-size: 0.82rem; margin-top: 0.4rem; line-height: 1.45;">
+              <li>Cualquier algoritmo de descenso local (Gradiente, Newton) garantiza el éxito absoluto.</li>
+              <li>Si la función es estrictamente convexa, el fondo es único.</li>
+              <li>En problemas no convexos, verificar si un punto es el óptimo global es un problema <strong>NP-difícil</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 9: TAXONOMÍA COMPLETA -->
+      <div class="slide">
+        <h2>08 // Taxonomía de Problemas de Optimización</h2>
+        <div class="grid-2" style="gap: 0.6rem;">
+          <div class="card">
+            <h3 style="color: var(--neon-cyan); font-size: 0.95rem;">1. Variables de Decisión</h3>
+            <p><strong>Continuas ($x \in \mathbb{R}^n$):</strong> Suave, podemos calcular derivadas y gradientes $\nabla f$.</p>
+            <p><strong>Discretas / Enteras ($x \in \mathbb{Z}^n$):</strong> Islas aisladas. Problema de ruteo y asignación combinatorial.</p>
+            <p><strong>Mixtas (MILP/MINLP):</strong> Coexisten decimales y enteros.</p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--neon-purple); font-size: 0.95rem;">2. Forma de las Ecuaciones</h3>
+            <p><strong>Lineales (LP):</strong> Líneas y planos rectos ($f(x) = c^T x$). Poliedros convexos (Método Simplex).</p>
+            <p><strong>No Lineales (NLP):</strong> Superficies curvadas, productos cruzados o funciones trascendentes.</p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--neon-green); font-size: 0.95rem;">3. Cantidad de Deseos</h3>
+            <p><strong>Uniobjetivo:</strong> Un solo escalar de costo $f(x)$.</p>
+            <p><strong>Multiobjetivo:</strong> Múltiples metas en conflicto (ej. más velocidad y menos combustible). Genera el <strong>Frente de Pareto</strong>.</p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--neon-pink); font-size: 0.95rem;">4. Claridad del Clima</h3>
+            <p><strong>Deterministas:</strong> Conocemos el mapa con certeza matemática.</p>
+            <p><strong>Estocásticos:</strong> El mapa cambia por el clima o el azar; optimizamos el valor esperado $\mathbb{E}[f(x)]$.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 10: TRAMPAS CONCEPTUALES Y LIMITACIONES -->
+      <div class="slide">
+        <h2>09 // Trampas Conceptuales y Limitaciones Computacionales</h2>
+        <div class="grid-3">
+          <div class="card" style="border-color: rgba(239, 68, 68, 0.4);">
+            <span class="badge badge-pink" style="border: 1px solid #ef4444; color: #ef4444;">BRECHA 1</span>
+            <h3 style="color: #ef4444; margin-top: 0.3rem;">La Rejilla Infinita</h3>
+            <p style="font-size: 0.8rem;"><em>"Una computadora rápida puede probar todas las combinaciones."</em></p>
+            <p style="font-size: 0.82rem; margin-top: 0.4rem; color: var(--text-muted);">
+              <strong>Falso:</strong> En 10 variables con 100 pruebas cada una, requieres $100^{10} = 10^{20}$ evaluaciones. ¡Tarda 3 millones de años! Maldición de la dimensionalidad.
+            </p>
+          </div>
+          <div class="card card-purple" style="border-color: rgba(171, 38, 255, 0.4);">
+            <span class="badge badge-purple">BRECHA 2</span>
+            <h3 style="color: var(--neon-purple); margin-top: 0.3rem;">La Trampa del Redondeo</h3>
+            <p style="font-size: 0.8rem;"><em>"Si necesito camiones enteros, calculo con decimales y redondeo."</em></p>
+            <p style="font-size: 0.82rem; margin-top: 0.4rem; color: var(--text-muted);">
+              <strong>Peligroso:</strong> Redondear 2.8 a 3 camiones puede violar el presupuesto de combustible o quedar a kilómetros del verdadero plan óptimo.
+            </p>
+          </div>
+          <div class="card" style="border-color: rgba(0, 240, 255, 0.4);">
+            <span class="badge badge-cyan">BRECHA 3</span>
+            <h3 style="color: var(--neon-cyan); margin-top: 0.3rem;">Ceguera del Gradiente</h3>
+            <p style="font-size: 0.8rem;"><em>"Si bajo la pendiente, llegaré al mejor punto."</em></p>
+            <p style="font-size: 0.82rem; margin-top: 0.4rem; color: var(--text-muted);">
+              <strong>Engaño Local:</strong> En una cordillera con niebla, la pendiente te encierra en el cráter donde empezaste. Necesitas explorar con saltos estocásticos.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 11: SIMULADOR 1 - LA CORDILLERA NO CONVEXA -->
+      <div class="slide">
+        <h2>10 // Laboratorio Interactivo: De la Taza Convexa al Cráter</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Modela $f(x) = x^2 - A \cos(2\pi x)$. Con $A=0$ es una <strong>taza convexa</strong>. Aumenta $A$ para ver cómo nacen cráteres y valles engañosos.
+        </p>
+        <div class="sim-container">
+          <canvas id="rastriginCanvas" width="760" height="230" style="width: 100%; max-width: 760px; height: 230px;"></canvas>
+          <div class="sim-controls-row">
+            <label style="font-size: 0.82rem; color: var(--neon-cyan); font-family: 'Orbitron';">
+              Amplitud de Cráteres (A): <span id="valA" style="color:#fff;">3.0</span>
+              <input type="range" id="sliderA" min="0" max="8" step="0.5" value="3.0" style="margin-left: 0.5rem; width: 140px;">
+            </label>
+            <label style="font-size: 0.82rem; color: var(--neon-purple); font-family: 'Orbitron';">
+              Posición del Agente (x): <span id="valX" style="color:#fff;">1.80</span>
+              <input type="range" id="sliderX" min="-3" max="3" step="0.05" value="1.80" style="margin-left: 0.5rem; width: 140px;">
+            </label>
+            <div style="font-size: 0.8rem; font-family: 'Space Grotesk'; color: #94a3b8;">
+              Pendiente $f'(x)$: <span id="valGrad" style="color: var(--neon-pink); font-weight: bold;">0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 12: SIMULADOR 2 - GRADIENTE Y TRAMPAS -->
+      <div class="slide">
+        <h2>11 // Simulador: Descenso en la Niebla vs Trampa Local</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          El agente sigue la pendiente ciega: $x_{t+1} = x_t - \alpha \cdot f'(x_t)$. ¿Alcanzará el valle real ($x=0$) o quedará atrapado en un cráter?
+        </p>
+        <div class="sim-container">
+          <canvas id="gdCanvas" width="760" height="220" style="width: 100%; max-width: 760px; height: 220px;"></canvas>
+          <div class="sim-controls-row">
+            <button class="sim-btn" id="btnStepGD">1 PASO CIEGO</button>
+            <button class="sim-btn sim-btn-purple" id="btnAutoGD">AUTO DESCENSO (15 PASOS)</button>
+            <button class="sim-btn" id="btnResetGD" style="border-color:#ef4444; color:#ef4444;">NUEVA POSICIÓN ALEATORIA</button>
+            <label style="font-size: 0.8rem; color: var(--neon-cyan); font-family: 'Orbitron';">
+              Paso ($\alpha$): <span id="valLR" style="color:#fff;">0.03</span>
+              <input type="range" id="sliderLR" min="0.005" max="0.08" step="0.005" value="0.03" style="margin-left: 0.4rem; width: 100px;">
+            </label>
+          </div>
+          <div style="margin-top: 0.4rem; font-size: 0.8rem; font-family: 'Orbitron'; color: var(--text-muted);">
+            DIAGNÓSTICO: <span id="gdStatus" style="color: var(--neon-cyan);">Listo. Agente en x = 1.80. Pulsa un botón para comenzar.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 13: ARQUITECTURA SCRIPT PYTHON COLAB -->
+      <div class="slide">
+        <h2>12 // Arquitectura del Script de Python (Colab)</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="color: var(--neon-cyan);">Diseño Vectorizado NumPy</h3>
+            <ol style="padding-left: 1.2rem; font-size: 0.82rem; line-height: 1.5; margin-top: 0.3rem;">
+              <li><strong>`np.random.seed(42)`:</strong> Semilla determinista. Todo resultado experimental se replica con exactitud matemática.</li>
+              <li><strong>`np.meshgrid`:</strong> Genera una matriz cartesiana de $350 \times 350 = 122,500$ nodos continuos en milisegundos.</li>
+              <li><strong>Operaciones Matriciales:</strong> El cálculo de la cordillera no usa bucles `for`, aprovechando el motor C de NumPy.</li>
+              <li><strong>Exploradores en la Niebla:</strong> Sondas aleatorias uniformes que revelan la dispersión y el atrapamiento en pozos.</li>
+              <li><strong>Renderizado 3D Matplotlib:</strong> Paletas oscuras con contraste de curvas de nivel para distinguir valles de cimas.</li>
+            </ol>
+          </div>
+          <div class="card card-purple">
+            <h3 style="color: var(--neon-purple);">Código de Evaluación Crítica</h3>
+            <pre><code><span style="color:#ab26ff;"># Comparación de Costo de Superficies</span>
+Z_taza = X**2 + Y**2  <span style="color:#94a3b8;"># La Taza Convexa</span>
+
+<span style="color:#ab26ff;"># La Cordillera con Niebla (Rastrigin 2D)</span>
+Z_cord = 20 + (X**2 - 10*np.cos(2*np.pi*X)) \
+            + (Y**2 - 10*np.cos(2*np.pi*Y))
+
+<span style="color:#ab26ff;"># Muestreo a ciegas en la niebla</span>
+sondas_x = np.random.uniform(-3.5, 3.5, 50)
+sondas_y = np.random.uniform(-3.5, 3.5, 50)
+costos = f_cordillera(sondas_x, sondas_y)</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 14: EVALUACIÓN FORMATIVA (PREGUNTAS 1 & 2) -->
+      <div class="slide">
+        <h2>13 // Evaluación Formativa (Preguntas 1 & 2)</h2>
+        <details>
+          <summary>PREGUNTA 1: ¿Por qué la "Taza de Café" garantiza que cualquier canica llegue al fondo?</summary>
+          <p><strong>Enunciado:</strong> En la analogía topológica de la taza de café (paisaje estrictamente convexo), ¿cuál es la razón de su éxito absoluto?</p>
+          <ul>
+            <li>A) Porque la taza de café carece de paredes y las variables son infinitas. <em>[Incorrecto: el dominio tiene límites].</em></li>
+            <li><strong>B) Porque al ser convexa ($\nabla^2 f \succeq 0$), no existen cráteres secundarios donde la canica pueda frenarse; todo fondo local es forzosamente el fondo global. [CORRECTO].</strong></li>
+            <li>C) Porque elimina las derivadas de segundo orden haciendo la función plana. <em>[Incorrecto: la curvatura es positiva y constante].</em></li>
+            <li>D) Porque impone restricciones de igualdad arbitrarias. <em>[Incorrecto: describe la curvatura de la función].</em></li>
+          </ul>
+        </details>
+        <details>
+          <summary>PREGUNTA 2: Te detienes en el centro nivelado de una silla de montar ($\nabla f = 0$)</summary>
+          <p><strong>Enunciado:</strong> ¿Por qué este punto plano NO es un campamento seguro (mínimo local)?</p>
+          <ul>
+            <li>A) Porque viola el teorema de continuidad de Weierstrass. <em>[Incorrecto: la superficie es suave].</em></li>
+            <li><strong>B) Porque aunque no hay pendiente, hacia los costados (estribos) el terreno desciende; es un punto de silla con curvatura indefinida. [CORRECTO].</strong></li>
+            <li>C) Porque es un problema discreto que prohíbe el uso de vectores. <em>[Incorrecto: las variables son continuas].</em></li>
+            <li>D) Porque el costo allí es $-\infty$. <em>[Incorrecto: en el centro vale exactamente cero].</em></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- SLIDE 15: EVALUACIÓN FORMATIVA (PREGUNTAS 3, 4 & 5) -->
+      <div class="slide">
+        <h2>14 // Evaluación Formativa (Preguntas 3, 4 & 5)</h2>
+        <details>
+          <summary>PREGUNTA 3: El estudiante con la supercomputadora y 12 variables</summary>
+          <p><strong>Enunciado:</strong> ¿Por qué dividir 12 variables en 100 partes para probar todas las combinaciones es inviable?</p>
+          <p><strong>Respuesta Correcta:</strong> Por la <strong>maldición de la dimensionalidad</strong>. Evaluar $100^{12} = 10^{24}$ puntos requeriría más de 31 millones de años de cómputo ininterrumpido.</p>
+        </details>
+        <details>
+          <summary>PREGUNTA 4: La diferencia intuitiva entre optimización determinista y estocástica</summary>
+          <p><strong>Enunciado:</strong> ¿Cómo se explica con el modelo del mapa montañoso?</p>
+          <p><strong>Respuesta Correcta:</strong> En el problema <em>determinista</em> el mapa es fijo e inmutable. En el <em>estocástico</em>, el clima y los derrumbes cambian aleatoriamente la altura del terreno mientras caminas, obligándote a optimizar el valor esperado o protegerte contra el peor temporal.</p>
+        </details>
+        <details>
+          <summary>PREGUNTA 5: La falacia de "redondear" camiones enteros en logística</summary>
+          <p><strong>Enunciado:</strong> ¿Por qué redondear 2.8 camiones a 3 camiones puede ser un desastre?</p>
+          <p><strong>Respuesta Correcta:</strong> Porque redondear puede violar vallas de seguridad (sobrepeso, presupuesto) o arrojar una solución lejana a la combinación óptima real. Se requieren métodos combinatorios exactos como <em>Branch and Bound</em>.</p>
+        </details>
+      </div>
+
+      <!-- SLIDE 16: RETO PRÁCTICO: EL REACTOR QUÍMICO -->
+      <div class="slide">
+        <h2>15 // Reto Práctico: El Reactor y las Vallas de Seguridad</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="color: var(--neon-cyan);">El Dilema del Ingeniero de Planta</h3>
+            <p style="font-size: 0.85rem;">
+              Ajustar Temperatura $T \in [50, 250]$ °C y Presión $P \in [1, 20]$ bar para maximizar el rendimiento $R(T, P)$:
+            </p>
+            <div class="math-block" style="font-size: 0.8rem;">
+              $$\begin{aligned}
+              \max_{T, P} \quad & R(T, P) = 100 e^{-0.0005(T-160)^2 - 0.02(P-8)^2} \\
+              & + 40 e^{-0.001(T-80)^2 - 0.05(P-15)^2} - 0.1 P
+              \end{aligned}$$
+            </div>
+            <p style="font-size: 0.85rem; margin-top: 0.3rem;"><strong>Vallas de Seguridad Operativa:</strong></p>
+            <ul style="padding-left: 1.2rem; font-size: 0.82rem;">
+              <li>$T + 10 P \le 320$ (Valla 1: Límite térmico de las tuberías).</li>
+              <li>$P - 0.1 T \le 2$ (Valla 2: Prevención de condensación prematura).</li>
+            </ul>
+          </div>
+          <div class="card card-purple">
+            <h3 style="color: var(--neon-purple);">Consignas de Implementación en Colab</h3>
+            <ol style="padding-left: 1.2rem; font-size: 0.82rem; line-height: 1.5; margin-top: 0.3rem;">
+              <li><strong>Traducción Canónica:</strong> Minimizar el negativo del rendimiento: $f(T, P) = -R(T, P)$.</li>
+              <li><strong>Detector de Vallas:</strong> Crear una función booleana que descarte las sondas que chocan con las paredes de peligro.</li>
+              <li><strong>Muestreo Seguro:</strong> Lanzar 1,000 sondas exploratorias y encontrar la perilla óptima dentro del área permitida.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 17: SOLUCIONARIO DEL RETO -->
+      <div class="slide">
+        <h2>16 // Solucionario y Métricas del Reactor</h2>
+        <div class="grid-2">
+          <div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem;">Filtrado booleano de la zona segura:</p>
+            <pre><code><span style="color:#ab26ff;"># Verificación de las dos vallas de seguridad</span>
+def esta_en_zona_segura(T, P):
+    valla1 = (T + 10.0 * P) <= 320.0
+    valla2 = (P - 0.1 * T) <= 2.0
+    return valla1 & valla2
+
+mascara = esta_en_zona_segura(T_sondas, P_sondas)
+T_ok, P_ok = T_sondas[mascara], P_sondas[mascara]
+mejor_idx = np.argmax(-costo_reactor(T_ok, P_ok))</code></pre>
+          </div>
+          <div class="card" style="border-color: var(--neon-green);">
+            <h3 style="color: var(--neon-green);">Resultados y Comportamiento Físico</h3>
+            <ul style="padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.45; margin-top: 0.3rem;">
+              <li><strong>Espacio Factible Seguro:</strong> ~56% del área total de búsqueda.</li>
+              <li><strong>Configuración Óptima Hallada:</strong>
+                <div class="math-block" style="margin: 0.4rem 0; border-left-color: var(--neon-green);">
+                  $$T^* \approx 160.0 \text{ °C}, \quad P^* \approx 8.0 \text{ bar} \implies R^* \approx 99.2\%$$
+                </div>
+              </li>
+              <li><strong>Verificación de Vallas:</strong> $160 + 10(8) = 240 \le 320$ (Margen de 80 unidades seguras); $8 - 16 \le 2$ (Operación estable).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 18: RESUMEN EJECUTIVO Y SÍNTESIS -->
+      <div class="slide" style="justify-content: center;">
+        <h2>17 // Síntesis Conceptual y Próxima Sesión</h2>
+        <div class="grid-2" style="margin-top: 0.6rem;">
+          <div class="card card-highlight">
+            <h3 style="color: var(--neon-cyan);">Reglas Topológicas Esenciales</h3>
+            <ul style="padding-left: 1.2rem; font-size: 0.82rem; line-height: 1.5; margin-top: 0.3rem;">
+              <li><strong>La Taza de Café (Convexo):</strong> Baja con los ojos cerrados; siempre triunfarás en el fondo global.</li>
+              <li><strong>La Cordillera con Niebla (No Convexo):</strong> La pendiente local engaña; necesitas saltar y explorar.</li>
+              <li><strong>Las Islas Flotantes (Discreto):</strong> No hay rampas suaves; tienes que brincar de piedra en piedra.</li>
+              <li><strong>La Maldición:</strong> No intentes probar todo a ciegas; la dimensión te devorará ($O(K^D)$).</li>
+            </ul>
+          </div>
+          <div class="card card-purple">
+            <span class="badge badge-purple">PRÓXIMA CLASE // SESIÓN 02</span>
+            <h3 style="color: var(--neon-purple); margin-top: 0.4rem;">Funciones Objetivo, Restricciones y Búsqueda Exhaustiva</h3>
+            <p style="font-size: 0.82rem; margin-top: 0.3rem;">
+              Penalizaciones matemáticas, funciones de barrera y algoritmos inteligentes de búsqueda en rejilla adaptativa.
+            </p>
+            <div style="margin-top: 1.2rem; text-align: right;">
+              <span class="badge badge-cyan" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">DISPONIBLE PARA IMPRESIÓN (CTRL + P)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BARRA DE CONTROLES FLOTANTE -->
+    <div class="controls-bar">
+      <button class="nav-btn" id="prevBtn">&lt; PREV</button>
+      <div class="slide-counter" id="slideCounter">SLIDE 01 / 18</div>
+      <button class="nav-btn" id="nextBtn">NEXT &gt;</button>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // LÓGICA DE NAVEGACIÓN ENTRE DIAPOSITIVAS
+    // -------------------------------------------------------------------------
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const slider = document.getElementById('slider');
+    const counter = document.getElementById('slideCounter');
+
+    function updateSlide(index) {
+      if (index < 0) currentSlide = 0;
+      else if (index >= totalSlides) currentSlide = totalSlides - 1;
+      else currentSlide = index;
+
+      slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+      counter.textContent = `SLIDE ${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => updateSlide(currentSlide + 1));
+    document.getElementById('prevBtn').addEventListener('click', () => updateSlide(currentSlide - 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') updateSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') updateSlide(currentSlide - 1);
+    });
+
+    // Soporte táctil / swipe
+    let touchStartX = 0;
+    const viewport = document.getElementById('viewport');
+    viewport.addEventListener('touchstart', (e) => touchStartX = e.touches[0].clientX, {passive: true});
+    viewport.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      if (touchStartX - touchEndX > 50) updateSlide(currentSlide + 1);
+      if (touchEndX - touchStartX > 50) updateSlide(currentSlide - 1);
+    }, {passive: true});
+
+    // -------------------------------------------------------------------------
+    // SIMULADOR 1: FUNCIÓN DE RASTRIGIN 1D (SLIDE 11)
+    // -------------------------------------------------------------------------
+    const canvas1 = document.getElementById('rastriginCanvas');
+    const ctx1 = canvas1.getContext('2d');
+    const sliderA = document.getElementById('sliderA');
+    const sliderX = document.getElementById('sliderX');
+    const valA = document.getElementById('valA');
+    const valX = document.getElementById('valX');
+    const valGrad = document.getElementById('valGrad');
+
+    function f_rastrigin(x, A) {
+      return x * x - A * Math.cos(2 * Math.PI * x);
+    }
+
+    function grad_rastrigin(x, A) {
+      return 2 * x + 2 * Math.PI * A * Math.sin(2 * Math.PI * x);
+    }
+
+    function drawSimulator1() {
+      const A = parseFloat(sliderA.value);
+      const curX = parseFloat(sliderX.value);
+      valA.textContent = A.toFixed(1);
+      valX.textContent = curX.toFixed(2);
+
+      const grad = grad_rastrigin(curX, A);
+      valGrad.textContent = grad.toFixed(3);
+
+      const w = canvas1.width;
+      const h = canvas1.height;
+      ctx1.clearRect(0, 0, w, h);
+
+      // Fondo dark tech
+      ctx1.fillStyle = '#030712';
+      ctx1.fillRect(0, 0, w, h);
+
+      // Ejes y Grilla
+      ctx1.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+      ctx1.lineWidth = 1;
+      ctx1.beginPath();
+      for (let x = -3; x <= 3; x += 0.5) {
+        const px = ((x + 3.2) / 6.4) * w;
+        ctx1.moveTo(px, 0); ctx1.lineTo(px, h);
+      }
+      for (let y = -8; y <= 16; y += 4) {
+        const py = h - ((y + 8) / 24) * h;
+        ctx1.moveTo(0, py); ctx1.lineTo(w, py);
+      }
+      ctx1.stroke();
+
+      // Curva f(x)
+      ctx1.strokeStyle = '#00F0FF';
+      ctx1.lineWidth = 2.5;
+      ctx1.shadowColor = '#00F0FF';
+      ctx1.shadowBlur = 8;
+      ctx1.beginPath();
+
+      const numSteps = 400;
+      for (let i = 0; i <= numSteps; i++) {
+        const xVal = -3.2 + (i / numSteps) * 6.4;
+        const yVal = f_rastrigin(xVal, A);
+        const px = ((xVal + 3.2) / 6.4) * w;
+        const py = h - ((yVal + 8) / 24) * h;
+        if (i === 0) ctx1.moveTo(px, py);
+        else ctx1.lineTo(px, py);
+      }
+      ctx1.stroke();
+      ctx1.shadowBlur = 0;
+
+      // Óptimo Global (x=0)
+      const optY = f_rastrigin(0, A);
+      const optPX = ((0 + 3.2) / 6.4) * w;
+      const optPY = h - ((optY + 8) / 24) * h;
+      ctx1.fillStyle = '#10b981';
+      ctx1.beginPath();
+      ctx1.arc(optPX, optPY, 6, 0, Math.PI * 2);
+      ctx1.fill();
+
+      // Punto actual del agente
+      const curY = f_rastrigin(curX, A);
+      const curPX = ((curX + 3.2) / 6.4) * w;
+      const curPY = h - ((curY + 8) / 24) * h;
+
+      // Línea tangente (pendiente)
+      const slopeLen = 30;
+      const dx = slopeLen;
+      const dy = -grad * slopeLen * (h / 24) / (w / 6.4) * 0.4;
+      ctx1.strokeStyle = '#ff007f';
+      ctx1.lineWidth = 2;
+      ctx1.beginPath();
+      ctx1.moveTo(curPX - dx, curPY - dy);
+      ctx1.lineTo(curPX + dx, curPY + dy);
+      ctx1.stroke();
+
+      // Agente
+      ctx1.fillStyle = '#ab26ff';
+      ctx1.shadowColor = '#ab26ff';
+      ctx1.shadowBlur = 12;
+      ctx1.beginPath();
+      ctx1.arc(curPX, curPY, 7, 0, Math.PI * 2);
+      ctx1.fill();
+      ctx1.shadowBlur = 0;
+    }
+
+    sliderA.addEventListener('input', drawSimulator1);
+    sliderX.addEventListener('input', drawSimulator1);
+    drawSimulator1();
+
+    // -------------------------------------------------------------------------
+    // SIMULADOR 2: GRADIENTE DESCENDENTE (SLIDE 12)
+    // -------------------------------------------------------------------------
+    const canvas2 = document.getElementById('gdCanvas');
+    const ctx2 = canvas2.getContext('2d');
+    const btnStep = document.getElementById('btnStepGD');
+    const btnAuto = document.getElementById('btnAutoGD');
+    const btnReset = document.getElementById('btnResetGD');
+    const sliderLR = document.getElementById('sliderLR');
+    const valLR = document.getElementById('valLR');
+    const gdStatus = document.getElementById('gdStatus');
+
+    let gdX = 1.8;
+    let trajectory = [1.8];
+    const fixedA = 3.0;
+
+    function drawSimulator2() {
+      const lr = parseFloat(sliderLR.value);
+      valLR.textContent = lr.toFixed(3);
+
+      const w = canvas2.width;
+      const h = canvas2.height;
+      ctx2.clearRect(0, 0, w, h);
+
+      ctx2.fillStyle = '#030712';
+      ctx2.fillRect(0, 0, w, h);
+
+      // Ejes y Grilla
+      ctx2.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      for (let x = -3; x <= 3; x += 0.5) {
+        const px = ((x + 3.2) / 6.4) * w;
+        ctx2.moveTo(px, 0); ctx2.lineTo(px, h);
+      }
+      for (let y = -8; y <= 16; y += 4) {
+        const py = h - ((y + 8) / 24) * h;
+        ctx2.moveTo(0, py); ctx2.lineTo(w, py);
+      }
+      ctx2.stroke();
+
+      // Curva
+      ctx2.strokeStyle = '#00F0FF';
+      ctx2.lineWidth = 2.5;
+      ctx2.beginPath();
+      for (let i = 0; i <= 350; i++) {
+        const xVal = -3.2 + (i / 350) * 6.4;
+        const yVal = f_rastrigin(xVal, fixedA);
+        const px = ((xVal + 3.2) / 6.4) * w;
+        const py = h - ((yVal + 8) / 24) * h;
+        if (i === 0) ctx2.moveTo(px, py);
+        else ctx2.lineTo(px, py);
+      }
+      ctx2.stroke();
+
+      // Trayectoria de pasos recorridos
+      if (trajectory.length > 1) {
+        ctx2.strokeStyle = 'rgba(255, 0, 127, 0.7)';
+        ctx2.lineWidth = 2;
+        ctx2.setLineDash([4, 4]);
+        ctx2.beginPath();
+        for (let i = 0; i < trajectory.length; i++) {
+          const tx = trajectory[i];
+          const ty = f_rastrigin(tx, fixedA);
+          const px = ((tx + 3.2) / 6.4) * w;
+          const py = h - ((ty + 8) / 24) * h;
+          if (i === 0) ctx2.moveTo(px, py);
+          else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+      }
+
+      // Puntos de la trayectoria
+      trajectory.forEach((tx, idx) => {
+        const ty = f_rastrigin(tx, fixedA);
+        const px = ((tx + 3.2) / 6.4) * w;
+        const py = h - ((ty + 8) / 24) * h;
+        ctx2.fillStyle = idx === trajectory.length - 1 ? '#00F0FF' : 'rgba(255, 0, 127, 0.8)';
+        ctx2.beginPath();
+        ctx2.arc(px, py, idx === trajectory.length - 1 ? 7 : 4, 0, Math.PI * 2);
+        ctx2.fill();
+      });
+
+      // Mínimo Global en (0, f(0))
+      const optY = f_rastrigin(0, fixedA);
+      const optPX = ((0 + 3.2) / 6.4) * w;
+      const optPY = h - ((optY + 8) / 24) * h;
+      ctx2.fillStyle = '#10b981';
+      ctx2.beginPath();
+      ctx2.arc(optPX, optPY, 6, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+
+    function stepGD() {
+      const lr = parseFloat(sliderLR.value);
+      const grad = grad_rastrigin(gdX, fixedA);
+      gdX = gdX - lr * grad;
+      if (gdX < -3.0) gdX = -3.0;
+      if (gdX > 3.0) gdX = 3.0;
+      trajectory.push(gdX);
+      drawSimulator2();
+
+      const cost = f_rastrigin(gdX, fixedA);
+      if (Math.abs(gdX) < 0.08) {
+        gdStatus.innerHTML = `<span style="color:#10b981; font-weight:bold;">¡ÉXITO! Valle Global Alcanzado (x = ${gdX.toFixed(3)}, f = ${cost.toFixed(2)}).</span>`;
+      } else if (Math.abs(grad) < 0.05) {
+        gdStatus.innerHTML = `<span style="color:#ff007f; font-weight:bold;">¡CRÁTER LOCAL! La pendiente ciega te atrapó en x = ${gdX.toFixed(3)} (f = ${cost.toFixed(2)}).</span>`;
+      } else {
+        gdStatus.innerHTML = `Paso ${trajectory.length - 1}: x = ${gdX.toFixed(3)} | Pendiente = ${grad.toFixed(3)} | f(x) = ${cost.toFixed(2)}`;
+      }
+    }
+
+    btnStep.addEventListener('click', stepGD);
+
+    btnAuto.addEventListener('click', () => {
+      let steps = 0;
+      const interval = setInterval(() => {
+        stepGD();
+        steps++;
+        if (steps >= 15) clearInterval(interval);
+      }, 100);
+    });
+
+    btnReset.addEventListener('click', () => {
+      gdX = (Math.random() * 5.6) - 2.8;
+      trajectory = [gdX];
+      gdStatus.textContent = `Explorador reubicado en x0 = ${gdX.toFixed(3)}. Ejecuta gradiente descendente.`;
+      drawSimulator2();
+    });
+
+    sliderLR.addEventListener('input', drawSimulator2);
+    drawSimulator2();
+  </script>
+</body>
+</html>

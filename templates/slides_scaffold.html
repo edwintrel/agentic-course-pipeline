@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{CLASE_TITULO}}</title>
+  
+  <!-- Tipografías Google Fonts con fallback offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX para renderizado matemático -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" 
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    :root {
+      --bg-dark: #03050a;
+      --card-bg: rgba(10, 18, 36, 0.75);
+      --neon-cyan: #00F0FF;
+      --neon-purple: #ab26ff;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 50%, #0a0f1d 0%, #03050a 100%);
+      color: var(--text-main);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* 16:9 Aspect Ratio Lock */
+    .deck-viewport {
+      width: 100vw;
+      height: 56.25vw;
+      max-height: 100vh;
+      max-width: 177.78vh;
+      position: relative;
+      background: rgba(3, 5, 10, 0.95);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .slides-slider {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      padding: 3rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Orbitron', monospace, sans-serif;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 0.75rem 0;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Acordeones interactivos */
+    details {
+      background: rgba(10, 18, 36, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 6px;
+      margin-bottom: 0.8rem;
+      padding: 0.8rem;
+    }
+
+    summary {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--neon-cyan);
+      user-select: none;
+    }
+
+    summary:hover { color: #fff; text-shadow: 0 0 8px var(--neon-cyan); }
+
+    details[open] {
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 12px rgba(171, 38, 255, 0.3);
+    }
+
+    details p { margin-top: 0.6rem; color: var(--text-main); font-size: 0.9rem; }
+
+    /* Barra de controles */
+    .controls-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+      z-index: 100;
+    }
+
+    .slide-counter {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      color: var(--neon-cyan);
+    }
+
+    .nav-btn {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 0.3rem 0.8rem;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      border-radius: 4px;
+    }
+
+    .nav-btn:hover { background: var(--neon-cyan); color: #000; }
+
+    /* Exportación a PDF */
+    @media print {
+      body { background: #fff !important; color: #000 !important; overflow: visible !important; }
+      .deck-viewport { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; border: none !important; box-shadow: none !important; }
+      .slides-slider { transform: none !important; display: block !important; }
+      .slide { page-break-after: always !important; height: 100vh !important; padding: 2rem !important; }
+      .controls-bar { display: none !important; }
+      details { border: 1px solid #ccc !important; }
+      details[open] { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deck-viewport" id="viewport">
+    <div class="slides-slider" id="slider">
+      <!-- SLIDES_INJECTED_HERE -->
+      {{SLIDES_HTML}}
+    </div>
+
+    <div class="controls-bar">
+      <button class="nav-btn" id="prevBtn">&lt; PREV</button>
+      <div class="slide-counter" id="slideCounter">SLIDE 01 / 18</div>
+      <button class="nav-btn" id="nextBtn">NEXT &gt;</button>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const slider = document.getElementById('slider');
+    const counter = document.getElementById('slideCounter');
+
+    function updateSlide(index) {
+      if (index < 0) currentSlide = 0;
+      else if (index >= totalSlides) currentSlide = totalSlides - 1;
+      else currentSlide = index;
+
+      slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+      counter.textContent = `SLIDE ${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => updateSlide(currentSlide + 1));
+    document.getElementById('prevBtn').addEventListener('click', () => updateSlide(currentSlide - 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') updateSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') updateSlide(currentSlide - 1);
+    });
+
+    // Soporte táctil / swipe
+    let touchStartX = 0;
+    const viewport = document.getElementById('viewport');
+    viewport.addEventListener('touchstart', (e) => touchStartX = e.touches[0].clientX, {passive: true});
+    viewport.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      if (touchStartX - touchEndX > 50) updateSlide(currentSlide + 1);
+      if (touchEndX - touchStartX > 50) updateSlide(currentSlide - 1);
+    }, {passive: true});
+  </script>
+</body>
+</html>
